@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroSpam: Retro Audio Pitch Spammer</title>
+    <!-- Tailwind CSS (for layout assistance) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Early 2000's Glassmorphism & Aero Aesthetics */
+        @import url('https://fonts.googleapis.com/css2?family=Segoe+UI:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Tahoma&display=swap');
+
+        :root {
+            --aqua-blue-light: #6ad3ff;
+            --aqua-blue-main: #0099ff;
+            --aqua-blue-dark: #0055b3;
+            --glass-bg: rgba(235, 245, 255, 0.35);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --glass-accent: rgba(0, 153, 255, 0.4);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle at 50% 30%, #469fe6 0%, #174f92 60%, #08234a 100%);
+            background-attachment: fixed;
+            color: #1e293b;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Abstract Glass Curves in Background simulating Frutiger Aero wallpapers */
+        .aero-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+        .orb-1 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, #a2ffea 0%, rgba(0,240,255,0.4) 70%, transparent 100%);
+            top: -10%;
+            left: 5%;
+        }
+        .orb-2 {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, #63b3ff 0%, rgba(0,102,255,0.3) 80%, transparent 100%);
+            bottom: -10%;
+            right: -5%;
+        }
+        .orb-3 {
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, #ffcb7c 0%, rgba(255,145,0,0.15) 70%, transparent 100%);
+            top: 40%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* Aero Glass Container Panels */
+        .aero-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            box-shadow: 
+                0 15px 35px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.7),
+                inset 0 -10px 20px rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .aero-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 45%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.05) 100%);
+            pointer-events: none;
+            z-index: 1;
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+        }
+
+        /* Mac/XP Aqua Style Glossy Buttons */
+        .aqua-button {
+            position: relative;
+            background: linear-gradient(to bottom, #7dd3fc 0%, #0284c7 40%, #0369a1 50%, #0284c7 85%, #bae6fd 100%);
+            color: #ffffff;
+            font-weight: 600;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+            border: 1.5px solid #0369a1;
+            border-radius: 9999px;
+            box-shadow: 
+                0 4px 10px rgba(0, 0, 0, 0.25),
+                inset 0 1px 2px rgba(255,255,255,0.7),
+                inset 0 -3px 8px rgba(0,0,0,0.15);
+            transition: all 0.2s ease;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .aqua-button::before {
+            content: '';
+            position: absolute;
+            top: 1px;
+            left: 10%;
+            width: 80%;
+            height: 35%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0) 100%);
+            border-radius: 9999px;
+            pointer-events: none;
+        }
+
+        .aqua-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 
+                0 6px 14px rgba(0, 153, 255, 0.45),
+                inset 0 1px 3px rgba(255,255,255,0.9),
+                inset 0 -3px 8px rgba(0,0,0,0.1);
+            filter: brightness(1.1);
+        }
+
+        .aqua-button:active {
+            transform: translateY(1px);
+            background: linear-gradient(to bottom, #0369a1 0%, #0284c7 50%, #075985 100%);
+            box-shadow: 
+                0 2px 4px rgba(0,0,0,0.3),
+                inset 0 2px 5px rgba(0,0,0,0.4);
+        }
+
+        /* Aqua Green Accent Button */
+        .aqua-button-green {
+            background: linear-gradient(to bottom, #a7f3d0 0%, #059669 40%, #047857 50%, #059669 85%, #d1fae5 100%);
+            border-color: #047857;
+        }
+        .aqua-button-green:hover {
+            box-shadow: 
+                0 6px 14px rgba(16, 185, 129, 0.45),
+                inset 0 1px 3px rgba(255,255,255,0.9),
+                inset 0 -3px 8px rgba(0,0,0,0.1);
+        }
+        .aqua-button-green:active {
+            background: linear-gradient(to bottom, #047857 0%, #059669 50%, #064e3b 100%);
+        }
+
+        /* Windows Media Player Styled Dynamic Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+
+        input[type="range"]:focus {
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 10px;
+            cursor: pointer;
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.25) 0%, rgba(255, 255, 255, 0.15) 100%);
+            border-radius: 5px;
+            border: 1px solid rgba(255,255,255,0.3);
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.4);
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            height: 22px;
+            width: 22px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #f0fdf4 0%, #38bdf8 60%, #0284c7 100%);
+            border: 1.5px solid #0369a1;
+            box-shadow: 
+                0 2px 4px rgba(0,0,0,0.4),
+                inset 0 1px 2px rgba(255,255,255,0.8);
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -6px;
+            position: relative;
+            transition: transform 0.1s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: radial-gradient(circle, #ffffff 0%, #0ea5e9 60%, #0369a1 100%);
+        }
+
+        /* Glass Windows Explorer style side navigation/presets container */
+        .glossy-card {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.15), 0 4px 10px rgba(0,0,0,0.1);
+            border-radius: 12px;
+            transition: all 0.2s ease;
+        }
+        .glossy-card:hover {
+            background: rgba(255, 255, 255, 0.26);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Windows Media Player / RealPlayer Styled Dynamic Visualizer window */
+        .screen-container {
+            background: radial-gradient(circle at center, #111e30 0%, #04080e 100%);
+            border: 3px solid #6b7280;
+            border-radius: 10px;
+            box-shadow: 
+                inset 0 0 20px rgba(0, 240, 255, 0.4),
+                0 4px 12px rgba(0,0,0,0.6);
+            position: relative;
+            overflow: hidden;
+        }
+        .screen-container::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 4px, 6px 100%;
+            pointer-events: none;
+        }
+
+        /* Custom Drop Area Outline */
+        .drop-zone {
+            border: 2px dashed rgba(0, 153, 255, 0.5);
+            background: rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        .drop-zone.drag-over {
+            border-color: #00ffcc;
+            background: rgba(0, 255, 204, 0.15);
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.3);
+        }
+
+        /* XP Title Bar look */
+        .aero-titlebar {
+            background: linear-gradient(to right, #005bc5 0%, #3a97ff 30%, #3a97ff 70%, #005bc5 100%);
+            border-bottom: 2px solid #004293;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
+            color: white;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.7);
+        }
+
+        /* Windows Vista Close/Max/Min dots */
+        .window-dot {
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: inset 0 1px 2px rgba(255,255,255,0.8), 0 1px 2px rgba(0,0,0,0.3);
+        }
+        .dot-red { background: radial-gradient(circle, #ff8a8a 0%, #e11d48 70%); border: 1px solid #9f1239; }
+        .dot-yellow { background: radial-gradient(circle, #ffe08a 0%, #ca8a04 70%); border: 1px solid #854d0e; }
+        .dot-green { background: radial-gradient(circle, #a7f3d0 0%, #16a34a 70%); border: 1px solid #166534; }
+
+        /* Diagonal background lines to enhance the web 2.0 aesthetics */
+        .retro-stripes {
+            background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.05) 0px, rgba(255, 255, 255, 0.05) 2px, transparent 2px, transparent 8px);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 flex items-center justify-center relative">
+
+    <!-- Aero Decorative Orbs -->
+    <div class="aero-orb orb-1"></div>
+    <div class="aero-orb orb-2"></div>
+    <div class="aero-orb orb-3"></div>
+
+    <div class="w-full max-w-4xl z-10 retro-stripes rounded-2xl p-0.5">
+        <!-- Main Aero Window Panel -->
+        <div class="aero-panel shadow-2xl">
+            
+            <!-- Window Title bar (Mac Aqua / Vista hybrid style) -->
+            <div class="flex items-center justify-between px-4 py-3 border-b border-white/20 bg-white/10">
+                <div class="flex items-center space-x-2">
+                    <span class="window-dot dot-red"></span>
+                    <span class="window-dot dot-yellow"></span>
+                    <span class="window-dot dot-green"></span>
+                    <span class="ml-2 font-bold text-sky-950 tracking-wide text-sm md:text-base flex items-center gap-1.5">
+                        <svg class="w-5 h-5 text-sky-800" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path></svg>
+                        AeroSpam 2000 — Pitch Audio Generator
+                    </span>
+                </div>
+                <div class="text-xs bg-sky-950/20 text-sky-950 px-2 py-0.5 rounded border border-white/30 font-semibold uppercase">
+                    v1.2 Premium Edition
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="p-4 md:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 relative">
+                
+                <!-- Left Hand Side: Controls Column (7 cols) -->
+                <div class="lg:col-span-7 flex flex-col space-y-5">
+                    
+                    <!-- Sound Source Selection -->
+                    <div class="glossy-card p-4 rounded-xl">
+                        <h2 class="text-sky-950 font-bold text-base mb-3 flex items-center gap-2">
+                            <span class="bg-sky-500/30 p-1 rounded">1.</span> Audio Source Select
+                        </h2>
+                        
+                        <!-- Tabs to choose preset or upload -->
+                        <div class="flex space-x-2 mb-4 bg-sky-950/10 p-1 rounded-lg">
+                            <button id="tab-preset" onclick="switchSourceTab('preset')" class="flex-1 text-center py-1.5 text-xs md:text-sm font-semibold rounded-md transition-all bg-white/70 text-sky-950 shadow-sm">
+                                Built-In Retro Presets
+                            </button>
+                            <button id="tab-upload" onclick="switchSourceTab('upload')" class="flex-1 text-center py-1.5 text-xs md:text-sm font-semibold rounded-md transition-all text-sky-900 hover:bg-white/20">
+                                Custom Audio Upload
+                            </button>
+                        </div>
+
+                        <!-- Presets selector -->
+                        <div id="source-preset-container" class="space-y-3">
+                            <label class="block text-xs font-bold text-sky-900 mb-1">CHOOSE A PITCH Presets SOUND:</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button onclick="selectPreset('droplet')" id="btn-preset-droplet" class="py-2.5 px-2 text-xs font-bold border rounded-lg flex flex-col items-center justify-center gap-1 transition-all bg-sky-100/50 border-sky-400 text-sky-950 shadow-inner ring-2 ring-sky-500/30">
+                                    <span class="text-base">💧</span>
+                                    <span>Water Droplet</span>
+                                </button>
+                                <button onclick="selectPreset('blaster')" id="btn-preset-blaster" class="py-2.5 px-2 text-xs font-bold border rounded-lg flex flex-col items-center justify-center gap-1 transition-all bg-white/30 border-white/40 text-sky-900 hover:bg-white/50">
+                                    <span class="text-base">🔫</span>
+                                    <span>Retro Blaster</span>
+                                </button>
+                                <button onclick="selectPreset('ding')" id="btn-preset-ding" class="py-2.5 px-2 text-xs font-bold border rounded-lg flex flex-col items-center justify-center gap-1 transition-all bg-white/30 border-white/40 text-sky-900 hover:bg-white/50">
+                                    <span class="text-base">🔔</span>
+                                    <span>Glass Ding</span>
+                                </button>
+                            </div>
+                            <div class="flex items-center space-x-2 mt-2">
+                                <button onclick="testSelectedSound()" class="aqua-button text-xs py-1.5 px-3 flex items-center gap-1">
+                                    🔊 Test Base Sound
+                                </button>
+                                <span class="text-xs text-sky-900 italic" id="preset-desc">Synthesized retro drop. Quick frequency shift up.</span>
+                            </div>
+                        </div>
+
+                        <!-- Upload selector -->
+                        <div id="source-upload-container" class="hidden space-y-3">
+                            <label class="block text-xs font-bold text-sky-900">DRAG & DROP OR EXPLORE FILE:</label>
+                            <div id="drop-zone" class="drop-zone rounded-xl p-4 text-center cursor-pointer flex flex-col items-center justify-center space-y-2">
+                                <svg class="w-8 h-8 text-sky-700 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                                <p class="text-xs font-semibold text-sky-950">Drag audio file here or click to browse</p>
+                                <p class="text-[10px] text-sky-900/80">Supports MP3, WAV, OGG, FLAC (Max 15MB)</p>
+                                <input type="file" id="audio-file" accept="audio/*" class="hidden" onchange="handleFileSelect(event)">
+                            </div>
+                            <div id="file-info" class="hidden bg-sky-950/15 p-2 rounded-lg flex items-center justify-between">
+                                <div class="flex items-center space-x-2 truncate">
+                                    <span class="text-base">🎵</span>
+                                    <span id="file-name" class="text-xs font-bold text-sky-950 truncate">No file selected</span>
+                                </div>
+                                <button onclick="clearUploadedFile()" class="text-xs font-bold text-red-700 hover:text-red-900 px-2 py-0.5 bg-red-100 rounded-md">
+                                    Remove
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Audio spam Parameters Panel -->
+                    <div class="glossy-card p-4 rounded-xl space-y-4">
+                        <h2 class="text-sky-950 font-bold text-base flex items-center gap-2">
+                            <span class="bg-sky-500/30 p-1 rounded">2.</span> Pitch Spam Adjustments
+                        </h2>
+
+                        <!-- Output length slider -->
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs font-bold text-sky-900">
+                                <span>TOTAL OUTPUT LENGTH:</span>
+                                <span class="bg-sky-100 px-1.5 py-0.5 rounded text-sky-950" id="val-duration">10 seconds</span>
+                            </div>
+                            <input type="range" id="param-duration" min="2" max="60" value="10" oninput="updateParamValue('duration', this.value + ' seconds')">
+                            <p class="text-[10px] text-sky-900/80">Length of the final compiled audio output track</p>
+                        </div>
+
+                        <!-- Spam Frequency/Density -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-xs font-bold text-sky-900">
+                                    <span>SPAWN INTERVAL (SPEED):</span>
+                                    <span class="bg-sky-100 px-1.5 py-0.5 rounded text-sky-950" id="val-interval">150 ms</span>
+                                </div>
+                                <input type="range" id="param-interval" min="20" max="1000" step="10" value="150" oninput="updateParamValue('interval', this.value + ' ms')">
+                                <p class="text-[10px] text-sky-900/80">Wait time between triggers. Lower = more crazy chaos!</p>
+                            </div>
+
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-xs font-bold text-sky-900">
+                                    <span>INTERVAL JITTER (RANDOMNESS):</span>
+                                    <span class="bg-sky-100 px-1.5 py-0.5 rounded text-sky-950" id="val-jitter">30%</span>
+                                </div>
+                                <input type="range" id="param-jitter" min="0" max="100" value="30" oninput="updateParamValue('jitter', this.value + '%')">
+                                <p class="text-[10px] text-sky-900/80">Adds organic delay offset to trigger intervals</p>
+                            </div>
+                        </div>
+
+                        <!-- Pitch shift parameters -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-xs font-bold text-sky-900">
+                                    <span>BASE PITCH MULTIPLIER:</span>
+                                    <span class="bg-sky-100 px-1.5 py-0.5 rounded text-sky-950" id="val-pitch-base">0 semitones</span>
+                                </div>
+                                <input type="range" id="param-pitch-base" min="-24" max="24" value="0" oninput="updateParamValue('pitch-base', (this.value >= 0 ? '+' : '') + this.value + ' semitones')">
+                                <p class="text-[10px] text-sky-900/80">Constant octave/pitch transpose shift of original file</p>
+                            </div>
+
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-xs font-bold text-sky-900">
+                                    <span>RANDOM PITCH DEVIATION:</span>
+                                    <span class="bg-sky-100 px-1.5 py-0.5 rounded text-sky-950" id="val-pitch-range">±12 semitones</span>
+                                </div>
+                                <input type="range" id="param-pitch-range" min="0" max="24" value="12" oninput="updateParamValue('pitch-range', '±' + this.value + ' semitones')">
+                                <p class="text-[10px] text-sky-900/80">Allowed random shift width. Creates crazy cascades.</p>
+                            </div>
+                        </div>
+
+                        <!-- Stereo and Volume Variations -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-xs font-bold text-sky-900">
+                                    <span>RANDOM STEREO PAN WIDTH:</span>
+                                    <span class="bg-sky-100 px-1.5 py-0.5 rounded text-sky-950" id="val-pan">80%</span>
+                                </div>
+                                <input type="range" id="param-pan" min="0" max="100" value="80" oninput="updateParamValue('pan', this.value + '%')">
+                                <p class="text-[10px] text-sky-900/80">Flings audio across left and right channels randomly</p>
+                            </div>
+
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-xs font-bold text-sky-900">
+                                    <span>RANDOM GAIN (VOLUME) FLUIDITY:</span>
+                                    <span class="bg-sky-100 px-1.5 py-0.5 rounded text-sky-950" id="val-gain">40%</span>
+                                </div>
+                                <input type="range" id="param-gain" min="0" max="100" value="40" oninput="updateParamValue('gain', this.value + '%')">
+                                <p class="text-[10px] text-sky-900/80">Random dynamic fluctuations so triggers aren't at flat level</p>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Right Hand Side: Playback, Rendering, Visualizer Column (5 cols) -->
+                <div class="lg:col-span-5 flex flex-col justify-between space-y-6">
+                    
+                    <!-- Synthesized Display / Media Player Screen -->
+                    <div class="screen-container p-4 flex flex-col justify-between h-[230px]">
+                        <!-- Top status bar -->
+                        <div class="flex justify-between text-[11px] font-bold text-cyan-400 tracking-wider">
+                            <span id="player-status">READY TO COMPILE</span>
+                            <span id="player-time">00:00 / 00:00</span>
+                        </div>
+
+                        <!-- Simulated Oscilloscope/Spectrum Analyzer Canvas -->
+                        <div class="relative flex-grow flex items-center justify-center">
+                            <canvas id="visualizer" class="w-full h-[120px] absolute inset-0"></canvas>
+                            <!-- Cool watermarks in early 2000s tech style -->
+                            <div class="absolute bottom-1 right-2 text-[10px] text-cyan-400/20 font-mono">
+                                HIGH QUALITY DSP // WAV OUT
+                            </div>
+                        </div>
+
+                        <!-- Progress indicator -->
+                        <div class="space-y-1 z-10">
+                            <div class="h-2 bg-black/50 border border-cyan-800 rounded-full overflow-hidden">
+                                <div id="compile-progress-bar" class="w-0 h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-100 shadow-[0_0_10px_#22d3ee]"></div>
+                            </div>
+                            <div class="flex justify-between text-[10px] text-cyan-300/80 font-semibold font-mono">
+                                <span id="progress-text">PCM IDLE</span>
+                                <span id="progress-percent">0%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Render & Action Control Deck -->
+                    <div class="glossy-card p-4 rounded-xl flex flex-col space-y-3">
+                        <h3 class="text-sky-950 font-bold text-xs uppercase tracking-wider">Render Operations Deck</h3>
+                        
+                        <button onclick="renderPitchSpam()" class="aqua-button py-3 text-sm md:text-base flex items-center justify-center gap-2">
+                            <svg class="w-5 h-5 fill-current text-white animate-spin hidden" id="spinner" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none" class="opacity-25"></circle><path fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" class="opacity-75"></path></svg>
+                            🚀 Generate Glossy Spam Track
+                        </button>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="btn-play" onclick="playRenderedAudio()" disabled class="aqua-button aqua-button-green py-2 text-xs flex items-center justify-center gap-1 opacity-50 cursor-not-allowed">
+                                ▶️ Play Preview
+                            </button>
+                            <button id="btn-stop" onclick="stopPreview()" disabled class="aqua-button py-2 text-xs flex items-center justify-center gap-1 opacity-50 cursor-not-allowed">
+                                ⏹️ Stop Preview
+                            </button>
+                        </div>
+
+                        <!-- Download output -->
+                        <a id="btn-download" href="#" download="aerospam_output.wav" class="hidden">
+                            <button class="w-full relative bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-500 hover:to-teal-600 text-white font-bold py-2 px-4 rounded-xl border border-emerald-600 shadow-md transition-all text-xs flex items-center justify-center gap-2">
+                                💾 Download .WAV File
+                            </button>
+                        </a>
+                    </div>
+
+                    <!-- Tech specs watermark block -->
+                    <div class="bg-sky-950/10 p-3 rounded-lg border border-white/20 flex justify-between items-center text-[11px] text-sky-900 font-semibold font-mono">
+                        <div>
+                            <div>RATE: 44.1kHz Stereo</div>
+                            <div>ENGINE: OfflineAudioContext</div>
+                        </div>
+                        <div class="text-right">
+                            <div>FORMAT: 16-bit PCM</div>
+                            <div>STATUS: Glass DSP Active</div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Aqua Wave Decorative Border at bottom -->
+            <div class="bg-sky-500/10 py-3 px-6 text-center text-[11px] text-sky-900 border-t border-white/20">
+                AeroSpam uses pure Web Audio API synthesis & offline processing. Audio generation runs in local memory instantly.
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Custom Retro Alert Modal (early 2000's OS XP alert style) -->
+    <div id="retro-modal" class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div class="bg-[#ece9d8] border-2 border-[#0054e3] shadow-2xl rounded-t-lg max-w-sm w-full overflow-hidden text-sm">
+            <!-- XP Styled Modal Title Bar -->
+            <div class="bg-gradient-to-r from-[#0054e3] to-[#278df3] text-white font-bold px-3 py-1.5 flex justify-between items-center shadow-inner">
+                <span id="modal-title">System Alert</span>
+                <button onclick="closeModal()" class="bg-[#e04343] hover:bg-[#ff5d5d] border border-[#a22] text-white font-bold px-1.5 rounded-sm text-xs shadow-sm">X</button>
+            </div>
+            <!-- Alert Body -->
+            <div class="p-4 flex items-start space-x-3 bg-[#f1efe2]">
+                <div class="text-2xl" id="modal-icon">⚠️</div>
+                <div class="flex-grow">
+                    <p id="modal-message" class="text-gray-800 font-medium leading-relaxed">Operation failed successfully.</p>
+                </div>
+            </div>
+            <!-- Buttons Box -->
+            <div class="bg-[#f1efe2] border-t border-gray-300/60 p-3 flex justify-end space-x-2">
+                <button onclick="closeModal()" class="px-5 py-1 bg-white hover:bg-gray-100 active:bg-gray-200 border-2 border-gray-400 rounded shadow-sm text-xs font-semibold text-gray-800">
+                    OK
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Set Audio Context & States
+        let audioCtx = null;
+        let originalAudioBuffer = null;
+        let renderedAudioBuffer = null;
+        let previewSourceNode = null;
+        let presetType = 'droplet'; // Default preset
+        let selectedTab = 'preset'; // preset or upload
+        let isPlaying = false;
+        let playbackIntervalId = null;
+
+        // Visualizer animation Frame
+        let animFrameId = null;
+
+        // Canvas Setup for Early-2000s spectrum style visualization
+        const canvas = document.getElementById('visualizer');
+        const canvasCtx = canvas.getContext('2d');
+        
+        // Resize canvas correctly
+        function resizeCanvas() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight || 120;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Standard Visualizer rendering (idle state vs active preview play state)
+        function drawIdleVisualizer() {
+            canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
+            canvasCtx.lineWidth = 1.5;
+            canvasCtx.strokeStyle = 'rgba(6, 182, 212, 0.4)';
+            canvasCtx.beginPath();
+            
+            // Draw a smooth retro wave scanning across
+            const mid = canvas.height / 2;
+            const time = Date.now() * 0.003;
+            canvasCtx.beginPath();
+            for (let i = 0; i < canvas.width; i++) {
+                const angle = (i / canvas.width) * Math.PI * 4 + time;
+                const y = mid + Math.sin(angle) * 12 * Math.cos(angle * 0.5);
+                if (i === 0) canvasCtx.moveTo(i, y);
+                else canvasCtx.lineTo(i, y);
+            }
+            canvasCtx.stroke();
+            
+            // Also draw neon green grid dots in background
+            canvasCtx.fillStyle = 'rgba(0, 240, 255, 0.05)';
+            for (let x = 0; x < canvas.width; x += 15) {
+                for (let y = 0; y < canvas.height; y += 15) {
+                    canvasCtx.fillRect(x, y, 2, 2);
+                }
+            }
+
+            if (!isPlaying) {
+                animFrameId = requestAnimationFrame(drawIdleVisualizer);
+            }
+        }
+        // Start idle rendering
+        drawIdleVisualizer();
+
+        // Tab Switching Logic
+        function switchSourceTab(tab) {
+            selectedTab = tab;
+            document.getElementById('tab-preset').className = tab === 'preset' ? 
+                "flex-1 text-center py-1.5 text-xs md:text-sm font-semibold rounded-md transition-all bg-white/70 text-sky-950 shadow-sm" : 
+                "flex-1 text-center py-1.5 text-xs md:text-sm font-semibold rounded-md transition-all text-sky-900 hover:bg-white/20";
+            
+            document.getElementById('tab-upload').className = tab === 'upload' ? 
+                "flex-1 text-center py-1.5 text-xs md:text-sm font-semibold rounded-md transition-all bg-white/70 text-sky-950 shadow-sm" : 
+                "flex-1 text-center py-1.5 text-xs md:text-sm font-semibold rounded-md transition-all text-sky-900 hover:bg-white/20";
+
+            if (tab === 'preset') {
+                document.getElementById('source-preset-container').classList.remove('hidden');
+                document.getElementById('source-upload-container').classList.add('hidden');
+            } else {
+                document.getElementById('source-preset-container').classList.add('hidden');
+                document.getElementById('source-upload-container').classList.remove('hidden');
+            }
+        }
+
+        // Drop-zone events
+        const dropZone = document.getElementById('drop-zone');
+        
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drag-over');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('drag-over');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                document.getElementById('audio-file').files = files;
+                processAudioFile(files[0]);
+            }
+        });
+
+        dropZone.addEventListener('click', () => {
+            document.getElementById('audio-file').click();
+        });
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                processAudioFile(file);
+            }
+        }
+
+        // Initialize user audio context safely on interaction
+        function getAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        // Decoding custom uploaded file
+        function processAudioFile(file) {
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                const arrayBuffer = e.target.result;
+                const ctx = getAudioContext();
+                document.getElementById('player-status').innerText = "DECODING AUDIO...";
+                
+                try {
+                    const decodedBuffer = await ctx.decodeAudioData(arrayBuffer);
+                    originalAudioBuffer = decodedBuffer;
+                    
+                    document.getElementById('file-info').classList.remove('hidden');
+                    document.getElementById('file-name').innerText = file.name;
+                    document.getElementById('player-status').innerText = "FILE LOADED READY";
+                    
+                    showModal("Audio Loaded", `Successfully imported "${file.name}"! (${decodedBuffer.duration.toFixed(2)}s, ${decodedBuffer.numberOfChannels} channels)`, "✅");
+                } catch (err) {
+                    document.getElementById('player-status').innerText = "DECODE ERROR";
+                    showModal("Decoding Error", "Could not decode this audio file. Please try another standard audio format like MP3 or WAV.", "❌");
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function clearUploadedFile() {
+            document.getElementById('audio-file').value = '';
+            document.getElementById('file-info').classList.add('hidden');
+            originalAudioBuffer = null;
+            document.getElementById('player-status').innerText = "SYSTEM IDLE";
+        }
+
+        // Synthesize Preset audio buffers inside local memory
+        function generateSynthBuffer(type) {
+            const ctx = getAudioContext();
+            const sampleRate = ctx.sampleRate;
+            
+            if (type === 'droplet') {
+                const duration = 0.25;
+                const buffer = ctx.createBuffer(1, sampleRate * duration, sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < data.length; i++) {
+                    const t = i / sampleRate;
+                    // rapid frequency sweep up (characteristic of water pop/drop sound)
+                    const freq = 220 + 900 * (t / duration);
+                    const envelope = Math.exp(-t * 22);
+                    data[i] = Math.sin(2 * Math.PI * freq * t) * envelope;
+                }
+                return buffer;
+            } 
+            else if (type === 'blaster') {
+                const duration = 0.4;
+                const buffer = ctx.createBuffer(1, sampleRate * duration, sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < data.length; i++) {
+                    const t = i / sampleRate;
+                    // rapid sweep down frequency with a vibrato
+                    const freq = 1300 * Math.exp(-t * 8) + Math.sin(2 * Math.PI * 30 * t) * 100;
+                    const envelope = (1 - t / duration) * Math.exp(-t * 3);
+                    data[i] = Math.sin(2 * Math.PI * freq * t) * envelope;
+                }
+                return buffer;
+            } 
+            else if (type === 'ding') {
+                const duration = 0.8;
+                const buffer = ctx.createBuffer(1, sampleRate * duration, sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < data.length; i++) {
+                    const t = i / sampleRate;
+                    // Dual sine harmonics representing fine ring glasses
+                    const freq1 = 987.77; // B5
+                    const freq2 = 1479.98; // F#6
+                    const envelope = Math.exp(-t * 4);
+                    data[i] = (Math.sin(2 * Math.PI * freq1 * t) * 0.7 + Math.sin(2 * Math.PI * freq2 * t) * 0.3) * envelope;
+                }
+                return buffer;
+            }
+            return null;
+        }
+
+        // Change presets
+        function selectPreset(type) {
+            presetType = type;
+            const buttons = ['droplet', 'blaster', 'ding'];
+            const descriptions = {
+                'droplet': "Synthesized water droplet. Sharp ascending frequency pitch sweep.",
+                'blaster': "Retro sci-fi laser blaster. Rapid descending pitch modulation.",
+                'ding': "Resonating crystal glass chime. Double harmonic rich frequency decay."
+            };
+
+            buttons.forEach(btn => {
+                const element = document.getElementById(`btn-preset-${btn}`);
+                if (btn === type) {
+                    element.className = "py-2.5 px-2 text-xs font-bold border rounded-lg flex flex-col items-center justify-center gap-1 transition-all bg-sky-100/50 border-sky-400 text-sky-950 shadow-inner ring-2 ring-sky-500/30";
+                } else {
+                    element.className = "py-2.5 px-2 text-xs font-bold border rounded-lg flex flex-col items-center justify-center gap-1 transition-all bg-white/30 border-white/40 text-sky-900 hover:bg-white/50";
+                }
+            });
+
+            document.getElementById('preset-desc').innerText = descriptions[type];
+        }
+
+        // Quick test preset sound
+        function testSelectedSound() {
+            const ctx = getAudioContext();
+            const source = ctx.createBufferSource();
+            const buffer = generateSynthBuffer(presetType);
+            source.buffer = buffer;
+            source.connect(ctx.destination);
+            source.start();
+        }
+
+        // Update Slider value displays in real time
+        function updateParamValue(paramId, stringValue) {
+            document.getElementById(`val-${paramId}`).innerText = stringValue;
+        }
+
+        // RENDER PITCH SPAM AUDIO TRACK USING OFFLINE AUDIO CONTEXT
+        async function renderPitchSpam() {
+            const ctx = getAudioContext();
+            
+            // Acquire current source buffer
+            let sourceBuffer = null;
+            if (selectedTab === 'preset') {
+                sourceBuffer = generateSynthBuffer(presetType);
+            } else {
+                sourceBuffer = originalAudioBuffer;
+            }
+
+            if (!sourceBuffer) {
+                showModal("No Audio Selected", "Please select a preset sound or upload your own audio file first!", "⚠️");
+                return;
+            }
+
+            // Lock UI
+            const spinner = document.getElementById('spinner');
+            spinner.classList.remove('hidden');
+            document.getElementById('player-status').innerText = "COMPILING AUDIO...";
+            
+            // Read Parameter Values
+            const finalDuration = parseFloat(document.getElementById('param-duration').value);
+            const rawInterval = parseFloat(document.getElementById('param-interval').value) / 1000; // to seconds
+            const jitterPercent = parseFloat(document.getElementById('param-jitter').value) / 100;
+            const baseSemitones = parseFloat(document.getElementById('param-pitch-base').value);
+            const deviationSemitones = parseFloat(document.getElementById('param-pitch-range').value);
+            const panStrength = parseFloat(document.getElementById('param-pan').value) / 100;
+            const gainVariation = parseFloat(document.getElementById('param-gain').value) / 100;
+
+            // Generate Offline Context (using standard Stereo 44.1kHz output)
+            const sampleRate = 44100;
+            const offlineCtx = new OfflineAudioContext(2, sampleRate * finalDuration, sampleRate);
+
+            // Audio generation sequencing loop
+            let currentTime = 0;
+            let triggerCount = 0;
+
+            while (currentTime < finalDuration) {
+                // Avoid infinite lockups
+                if (rawInterval <= 0.005) break; 
+
+                // Create instances
+                const bufferSourceNode = offlineCtx.createBufferSource();
+                bufferSourceNode.buffer = sourceBuffer;
+
+                // Calculate custom pitch multiplier based on user's semitone choices
+                const randomOffset = (Math.random() * 2 - 1) * deviationSemitones;
+                const totalSemitones = baseSemitones + randomOffset;
+                const playbackRateMultiplier = Math.pow(2, totalSemitones / 12);
+                bufferSourceNode.playbackRate.setValueAtTime(playbackRateMultiplier, currentTime);
+
+                // Create Pan node
+                const pannerNode = offlineCtx.createStereoPanner();
+                const randomPan = (Math.random() * 2 - 1) * panStrength;
+                pannerNode.pan.setValueAtTime(randomPan, currentTime);
+
+                // Create Gain node for dynamic variance
+                const gainNode = offlineCtx.createGain();
+                const randomGainMod = 1 - (Math.random() * gainVariation);
+                // Lower standard trigger gain so spamming up to 50 audio clips simultaneously doesn't clip badly
+                const maxGain = 0.35 / (1 + (0.05 / rawInterval)); 
+                gainNode.gain.setValueAtTime(maxGain * randomGainMod, currentTime);
+
+                // Chain audio line
+                bufferSourceNode.connect(gainNode);
+                gainNode.connect(pannerNode);
+                pannerNode.connect(offlineCtx.destination);
+
+                // Schedule Trigger
+                bufferSourceNode.start(currentTime);
+
+                // Calculate next interval step with dynamic random Jitter
+                const currentJitter = (Math.random() * 2 - 1) * jitterPercent * rawInterval;
+                const nextStep = rawInterval + currentJitter;
+                
+                // Keep progress forward, avoid infinite loop with extremely tiny steps
+                currentTime += Math.max(0.01, nextStep);
+                triggerCount++;
+            }
+
+            // Simulate progress bar quickly alongside engine processing
+            let pct = 0;
+            const progressTimer = setInterval(() => {
+                pct += 12;
+                if (pct > 90) pct = 90;
+                document.getElementById('compile-progress-bar').style.width = `${pct}%`;
+                document.getElementById('progress-percent').innerText = `${pct}%`;
+                document.getElementById('progress-text').innerText = "RENDERING CHANNELS...";
+            }, 80);
+
+            try {
+                // Execute Offline processing
+                const renderedBuffer = await offlineCtx.startRendering();
+                clearInterval(progressTimer);
+
+                // Finalize UI Progress metrics
+                document.getElementById('compile-progress-bar').style.width = '100%';
+                document.getElementById('progress-percent').innerText = '100%';
+                document.getElementById('progress-text').innerText = `COMPILED ${triggerCount} SPAMS`;
+                document.getElementById('player-status').innerText = "READY TO PLAY";
+                
+                // Store results globally
+                renderedAudioBuffer = renderedBuffer;
+
+                // Create downloadable WAV Blob URL
+                const wavBlob = audioBufferToWav(renderedBuffer);
+                const wavUrl = URL.createObjectURL(wavBlob);
+                
+                const dlBtn = document.getElementById('btn-download');
+                dlBtn.href = wavUrl;
+                dlBtn.classList.remove('hidden');
+
+                // Enable Playback Controls
+                document.getElementById('btn-play').disabled = false;
+                document.getElementById('btn-play').classList.remove('opacity-50', 'cursor-not-allowed');
+                document.getElementById('btn-stop').disabled = false;
+                document.getElementById('btn-stop').classList.remove('opacity-50', 'cursor-not-allowed');
+
+                spinner.classList.add('hidden');
+                
+                showModal("Compilation Complete", `Successfully synthesized ${triggerCount} randomized audio voices over ${finalDuration}s! Click preview to listen.`, "🎉");
+
+                // Render dynamic Audio Waveform in spectrum visualizer directly to show output texture
+                drawWaveformVisual(renderedBuffer);
+
+            } catch (err) {
+                clearInterval(progressTimer);
+                spinner.classList.add('hidden');
+                document.getElementById('player-status').innerText = "COMPILE FAILED";
+                showModal("Error Rendering", "Failed to compile the audio. Lower total output length and retry.", "❌");
+                console.error(err);
+            }
+        }
+
+        // Draw STATIC Waveform visual representation of our rendered sound
+        function drawWaveformVisual(buffer) {
+            cancelAnimationFrame(animFrameId);
+            canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Render neon blue sound bars resembling old Windows Media player visual presets
+            const channelData = buffer.getChannelData(0);
+            const step = Math.ceil(channelData.length / canvas.width);
+            const amp = canvas.height / 2;
+
+            canvasCtx.fillStyle = 'rgba(0, 240, 255, 0.05)';
+            for (let x = 0; x < canvas.width; x += 15) {
+                for (let y = 0; y < canvas.height; y += 15) {
+                    canvasCtx.fillRect(x, y, 2, 2);
+                }
+            }
+
+            canvasCtx.fillStyle = 'rgba(6, 182, 212, 0.7)';
+            canvasCtx.shadowBlur = 4;
+            canvasCtx.shadowColor = 'rgb(34, 211, 238)';
+
+            for (let i = 0; i < canvas.width; i++) {
+                // Sample data chunk
+                let min = 1.0;
+                let max = -1.0;
+                for (let j = 0; j < step; j++) {
+                    const datum = channelData[(i * step) + j];
+                    if (datum < min) min = datum;
+                    if (datum > max) max = datum;
+                }
+
+                const height = (max - min) * amp * 1.5;
+                const y = amp - height / 2;
+                
+                // Draw XP glassy style visual peaks
+                canvasCtx.fillRect(i, y, 1.8, Math.max(2, height));
+            }
+            canvasCtx.shadowBlur = 0; // reset
+        }
+
+        // Play rendered track via preview audio destination
+        function playRenderedAudio() {
+            if (!renderedAudioBuffer) return;
+            
+            // Stop any active preview
+            stopPreview();
+
+            const ctx = getAudioContext();
+            previewSourceNode = ctx.createBufferSource();
+            previewSourceNode.buffer = renderedAudioBuffer;
+            previewSourceNode.connect(ctx.destination);
+            
+            isPlaying = true;
+            document.getElementById('player-status').innerText = "PLAYING PREVIEW...";
+
+            // Schedule audio playback tracking timer
+            const startTime = ctx.currentTime;
+            const totalDuration = renderedAudioBuffer.duration;
+            
+            playbackIntervalId = setInterval(() => {
+                const elapsed = ctx.currentTime - startTime;
+                if (elapsed >= totalDuration) {
+                    stopPreview();
+                } else {
+                    document.getElementById('player-time').innerText = `${formatTime(elapsed)} / ${formatTime(totalDuration)}`;
+                }
+            }, 100);
+
+            // Kick off live visualizer simulation during preview play
+            drawRealtimeVisualizerSim();
+
+            previewSourceNode.start();
+        }
+
+        // Dynamic visualizer during preview run
+        function drawRealtimeVisualizerSim() {
+            if (!isPlaying) return;
+
+            canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
+            const mid = canvas.height / 2;
+            const barWidth = 4;
+            const gap = 2;
+            const numBars = Math.floor(canvas.width / (barWidth + gap));
+
+            // Background matrix grid
+            canvasCtx.fillStyle = 'rgba(0, 240, 255, 0.05)';
+            for (let x = 0; x < canvas.width; x += 15) {
+                for (let y = 0; y < canvas.height; y += 15) {
+                    canvasCtx.fillRect(x, y, 2, 2);
+                }
+            }
+
+            for (let i = 0; i < numBars; i++) {
+                // Generate energetic random values mapping to nice visualizer curves
+                const distanceCenter = Math.abs(i - numBars / 2) / (numBars / 2);
+                const randomPeak = Math.random() * 45 + 5;
+                const barHeight = Math.max(3, randomPeak * (1 - distanceCenter * 0.8));
+
+                // Create classic Windows Vista cyan-to-emerald style visualizer spectrum gradients
+                const gradient = canvasCtx.createLinearGradient(0, mid - barHeight/2, 0, mid + barHeight/2);
+                gradient.addColorStop(0, '#22d3ee');
+                gradient.addColorStop(0.5, '#34d399');
+                gradient.addColorStop(1, '#22d3ee');
+
+                canvasCtx.fillStyle = gradient;
+                canvasCtx.fillRect(i * (barWidth + gap), mid - barHeight / 2, barWidth, barHeight);
+            }
+
+            animFrameId = requestAnimationFrame(drawRealtimeVisualizerSim);
+        }
+
+        function stopPreview() {
+            if (previewSourceNode) {
+                try {
+                    previewSourceNode.stop();
+                } catch(e) {}
+                previewSourceNode = null;
+            }
+            isPlaying = false;
+            if (playbackIntervalId) {
+                clearInterval(playbackIntervalId);
+                playbackIntervalId = null;
+            }
+            document.getElementById('player-status').innerText = "PREVIEW STOPPED";
+            document.getElementById('player-time').innerText = `00:00 / ${formatTime(renderedAudioBuffer ? renderedAudioBuffer.duration : 0)}`;
+            
+            // Revert back to static/idle visualizations
+            cancelAnimationFrame(animFrameId);
+            if (renderedAudioBuffer) {
+                drawWaveformVisual(renderedAudioBuffer);
+            } else {
+                drawIdleVisualizer();
+            }
+        }
+
+        // Format times into nice 00:00 output blocks
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // CUSTOM MODAL (Windows XP style alert modal)
+        function showModal(title, message, icon = "⚠️") {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-message').innerText = message;
+            document.getElementById('modal-icon').innerText = icon;
+            document.getElementById('retro-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('retro-modal').classList.add('hidden');
+        }
+
+        // HELPER: Offline PCM AudioBuffer to Standard 16-bit Mono/Stereo WAV file Encoder
+        function audioBufferToWav(buffer) {
+            let numOfChan = buffer.numberOfChannels,
+                length = buffer.length * numOfChan * 2 + 44,
+                bufferArr = new ArrayBuffer(length),
+                view = new DataView(bufferArr),
+                channels = [], i, sample,
+                offset = 0,
+                pos = 0;
+
+            // Write WAV RIFF container headers
+            setUint32(0x46464952);                         // "RIFF"
+            setUint32(length - 8);                         // File size - 8
+            setUint32(0x45564157);                         // "WAVE"
+
+            setUint32(0x20746d66);                         // "fmt " format chunk
+            setUint32(16);                                 // Subchunk length (16 for PCM)
+            setUint16(1);                                  // Audio format structure (1 for uncompressed PCM)
+            setUint16(numOfChan);
+            setUint32(buffer.sampleRate);
+            setUint32(buffer.sampleRate * 2 * numOfChan); // Byte Rate estimation
+            setUint16(numOfChan * 2);                      // Block Alignment
+            setUint16(16);                                 // Bits per sample
+
+            setUint32(0x61746164);                         // "data" audio chunk header
+            setUint32(length - pos - 4);                   // Subchunk size
+
+            // Read channels arrays
+            for(i = 0; i < buffer.numberOfChannels; i++) {
+                channels.push(buffer.getChannelData(i));
+            }
+
+            // Interleave samples together (Left channel, Right channel, repeat)
+            while(pos < length) {
+                for(i = 0; i < numOfChan; i++) {             
+                    sample = Math.max(-1, Math.min(1, channels[i][offset])); // Clamp floats to [-1.0, 1.0] range
+                    sample = (sample < 0 ? sample * 0x8000 : sample * 0x7FFF); // Scale floats down into signed 16-bit integers
+                    view.setInt16(pos, sample, true);          
+                    pos += 2;
+                }
+                offset++;                                 
+            }
+
+            return new Blob([bufferArr], {type: "audio/wav"});
+
+            function setUint16(data) {
+                view.setUint16(pos, data, true);
+                pos += 2;
+            }
+
+            function setUint32(data) {
+                view.setUint32(pos, data, true);
+                pos += 4;
+            }
+        }
+    </script>
+</body>
+</html>
